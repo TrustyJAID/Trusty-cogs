@@ -186,7 +186,7 @@ class NASACog(commands.Cog):
             tokens = await self.bot.get_shared_api_tokens("nasa")
             api_key = tokens.get("api_key", "DEMO_KEY")
             apod = await NASAAstronomyPictureOfTheDay.today(api_key, session=self.session)
-            await channel.send(embed=apod[0].embed())
+            await channel.send(embed=apod.embed())
 
     @nasa.command(name="apod")
     @commands.bot_has_permissions(embed_links=True)
