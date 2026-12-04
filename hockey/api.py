@@ -1250,8 +1250,9 @@ class NewAPI(HockeyAPI):
             return await self.to_game(data, landing=landing)
         data = await self.gamecenter_pbp(game_id)
         period = data.get("periodDescriptor", {}).get("number", -1)
-        period_time_left = data.get("clock", {}).get("timeRemaining")
-        game_state = GameState.from_nhle(data["gameState"], period, period_time_left)
+        # period_time_left = data.get("clock", {}).get("timeRemaining")
+        in_intermission = data.get("clock", {}).get("inIntermission", False)
+        game_state = GameState.from_nhle(data["gameState"], period, in_intermission)
         landing = None  # For the 3 stars
         right_rail = None  # For the game recap video
         if game_state.value >= GameState.live_end_second.value and include_extras:
@@ -1296,7 +1297,8 @@ class NewAPI(HockeyAPI):
         game_id = data["id"]
         period = data.get("periodDescriptor", {}).get("number", -1)
         period_time_left = data.get("clock", {}).get("timeRemaining")
-        game_state = GameState.from_nhle(data["gameState"], period, period_time_left)
+        in_intermission = data.get("clock", {}).get("inIntermission", False)
+        game_state = GameState.from_nhle(data["gameState"], period, in_intermission)
         home_data = data.get("homeTeam", {})
         home_id = home_data.get("id", -1)
         home_team = home_data.get("name", {}).get("default")
@@ -1384,5 +1386,6 @@ class NewAPI(HockeyAPI):
             url=URL(f"{self.base_url}/v1/gamecenter/{game_id}/play-by-play"),
             landing=landing,
             right_rail=right_rail,
+            in_intermission=in_intermission,
             # data=data,
         )

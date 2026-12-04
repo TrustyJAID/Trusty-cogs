@@ -88,13 +88,13 @@ class GameState(Enum):
         }.get(game_state, GameState.unknown)
 
     @classmethod
-    def from_nhle(cls, game_state: str, period: int, remaining: Optional[str] = None) -> GameState:
-        if remaining and game_state not in ["CRIT", "OVER", "FINAL", "OFF"]:
-            if period == 1 and remaining == "00:00":
+    def from_nhle(cls, game_state: str, period: int, in_intermission: bool = False) -> GameState:
+        if game_state not in ["CRIT", "OVER", "FINAL", "OFF"]:
+            if period == 1 and in_intermission:
                 return GameState.live_end_first
-            elif period == 2 and remaining == "00:00":
+            elif period == 2 and in_intermission:
                 return GameState.live_end_second
-            elif period == 3 and remaining == "00:00":
+            elif period == 3 and in_intermission:
                 return GameState.live_end_third
         return {
             "FUT": GameState.preview,
@@ -198,6 +198,7 @@ class Game:
         self.url = kwargs.get("url", None)
         self.landing: Optional[dict] = kwargs.get("landing", None)
         self.right_rail: Optional[dict] = kwargs.get("right_rail", None)
+        self.in_intermission: Optional[bool] = kwargs.get("in_intermission", False)
 
     def __repr__(self):
         return f"<Hockey Game home={self.home_team} away={self.away_team} state={self.game_state}>"
