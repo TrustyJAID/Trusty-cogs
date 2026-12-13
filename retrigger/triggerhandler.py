@@ -1,7 +1,6 @@
 import asyncio
 import functools
 import multiprocessing as mp
-import os
 import random
 import string
 from copy import copy
@@ -1375,33 +1374,31 @@ class TriggerHandler(ReTriggerMixin):
     async def remove_trigger(self, guild_id: int, trigger_name: str) -> bool:
         """Returns true or false if the trigger was removed"""
         async with self.config.guild_from_id(int(guild_id)).trigger_list() as trigger_list:
-            for triggers in trigger_list:
-                # trigger = Trigger.from_json(trigger_list[triggers])
-                if triggers == trigger_name:
-                    if trigger_list[triggers]["image"] is not None:
-                        image = trigger_list[triggers]["image"]
-                        if isinstance(image, list):
-                            for i in image:
-                                path = str(cog_data_path(self)) + f"/{guild_id}/{i}"
-                                try:
-                                    os.remove(path)
-                                except Exception:
-                                    log.error(
-                                        "Error deleting saved image in %s",
-                                        guild_id,
-                                        exc_info=True,
-                                    )
-                        else:
-                            path = str(cog_data_path(self)) + f"/{guild_id}/{image}"
-                            try:
-                                os.remove(path)
-                            except Exception:
-                                log.error(
-                                    "Error deleting saved image in %s",
-                                    guild_id,
-                                    exc_info=True,
-                                )
-                    del trigger_list[triggers]
-                    del self.triggers[guild_id][trigger_name]
-                    return True
+            if trigger_name not in trigger_list:
+                log.info("Trigger %s was not found in guild %s config.")
+                return False
+
+            trigger_data = trigger_list[trigger_name]
+            image_data = trigger_data.get("image")
+
+            if image_data is not None:
+                image_ids = image_data if isinstance(image_data, list) else [image_data]
+                base_dir = cog_data_path(self)
+
+                for img_id in image_ids:
+                    file_path = base_dir / str(guild_id) / str(img_id)
+                    try:
+                        if file_path.exists():
+                            file_path.unlink()
+                    except Exception:
+                        log.exception("Error deleting saved image in %s", guild_id)
+
+            try:
+                del trigger_list[trigger_name]
+                if guild_id in self.triggers:
+                    self.triggers[guild_id].pop(trigger_name, None)
+                return True
+            except Exception:
+                log.exception("Error deleting trigger %s in %s", trigger_name, guild_id)
+
         return False

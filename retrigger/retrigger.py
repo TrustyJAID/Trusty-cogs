@@ -93,7 +93,7 @@ class ReTrigger(
     """
 
     __author__ = ["TrustyJAID"]
-    __version__ = "2.29.2"
+    __version__ = "2.29.3"
 
     def __init__(self, bot):
         super().__init__()
@@ -1622,9 +1622,12 @@ class ReTrigger(
             if not ctx.author.guild_permissions.administrator:
                 await ctx.send(_("You are not authorized to delete this trigger."))
                 return
-        await self.remove_trigger(ctx.guild.id, trigger.name)
+        deleted = await self.remove_trigger(ctx.guild.id, trigger.name)
         # await self.remove_trigger_from_cache(ctx.guild.id, trigger)
-        msg = _("Trigger `{trigger}` removed.").format(trigger=trigger.name)
+        msg = _("There was an issue deleting trigger `{trigger}`.").format(trigger=trigger.name)
+        if deleted:
+            msg = _("Trigger `{trigger}` removed.").format(trigger=trigger.name)
+
         await ctx.send(msg)
 
     @retrigger.command()
