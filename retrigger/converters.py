@@ -200,7 +200,6 @@ class MultiFlags(commands.FlagConverter):
     )
     ban: Optional[bool] = commands.flag(name="ban", default=None)
     kick: Optional[bool] = commands.flag(name="kick", default=None)
-    text: Optional[str] = commands.flag(name="text", default=None)
     delete: Optional[bool] = commands.flag(name="delete", aliases=["filter"], default=None)
     react: Tuple[Union[discord.PartialEmoji, str], ...] = commands.flag(
         name="react", aliases=["emoji"], default=()
@@ -263,6 +262,14 @@ class TriggerThread:
             "public": self.public,
             "invitable": self.invitable,
         }
+
+
+@dataclass
+class TriggerCooldown:
+    style: str
+    time: int
+    last: int
+    entries: Dict[str, int]
 
 
 class Trigger:
@@ -333,7 +340,7 @@ class Trigger:
         self.text: Optional[str] = kwargs.get("text", None)
         self.whitelist: List[int] = kwargs.get("whitelist", [])
         self.blacklist: List[int] = kwargs.get("blacklist", [])
-        self.cooldown: Dict[str, int] = kwargs.get("cooldown", {})
+        self.cooldown: Optional[TriggerCooldown] = kwargs.get("cooldown", None)
         self.multi_payload: List[MultiResponse] = kwargs.get("multi_payload", [])
         self._created_at: int = kwargs.get("created_at", 0)
         self.ignore_commands: bool = kwargs.get("ignore_commands", False)
@@ -374,7 +381,7 @@ class Trigger:
         self.enabled = not self.enabled
 
     def compile(self):
-        self.regex: Pattern = re.compile(self._raw_regex)
+        self.regex: Pattern[str] = re.compile(self._raw_regex)
 
     def get_permissions(self):
         perms = discord.Permissions()
@@ -432,35 +439,42 @@ class Trigger:
         self._last_modified = _("{attr} set to {value}.").format(attr=attr, value=value)
 
     async def check_cooldown(self, message: discord.Message) -> bool:
-        now = message.created_at.timestamp()
-        if self.cooldown:
-            if self.cooldown["style"] in ["guild", "server"]:
-                last = self.cooldown["last"]
-                time = self.cooldown["time"]
-                if (now - last) > time:
-                    self.cooldown["last"] = now
+        """
+        Checks whether or not a trigger is within its cooldown window.
+
+        Returns `False` if the trigger is allowed to run and `True` if the trigger should be skipped because it was run recently.
+        """
+        now = int(message.created_at.timestamp())
+
+        if self.cooldown is None:
+            return False
+
+        style = self.cooldown.style
+
+        if style in ["guild", "server"]:
+            last = self.cooldown.last
+            time = self.cooldown.time
+
+            if (now - last) > time:
+                # NamedTuples are immutable; we must replace the object
+                self.cooldown.last = now
+                return False
+            else:
+                return True
+        else:
+            snowflake_id = str(getattr(message, style).id)
+
+            if snowflake_id not in self.cooldown.entries:
+                self.cooldown.entries[snowflake_id] = now
+                return False
+            else:
+                last_val = self.cooldown.entries[snowflake_id]
+                time_val = int(self.cooldown.time)
+                if (now - last_val) > time_val:
+                    self.cooldown.entries[snowflake_id] = now
                     return False
                 else:
                     return True
-            else:
-                style: str = self.cooldown["style"]
-                snowflake = getattr(message, style)
-                if snowflake.id not in [x["id"] for x in self.cooldown["last"]]:
-                    self.cooldown["last"].append({"id": snowflake.id, "last": now})
-                    return False
-                else:
-                    entity_list = self.cooldown["last"]
-                    for entity in entity_list:
-                        if entity["id"] == snowflake.id:
-                            last = entity["last"]
-                            time = self.cooldown["time"]
-                            if (now - last) > time:
-                                self.cooldown["last"].remove({"id": snowflake.id, "last": last})
-                                self.cooldown["last"].append({"id": snowflake.id, "last": now})
-                                return False
-                            else:
-                                return True
-        return False
 
     async def check_bw_list(
         self, author: Optional[discord.Member], channel: discord.abc.GuildChannel
@@ -661,6 +675,26 @@ class Trigger:
                 reactions = []
 
         reactions = [discord.PartialEmoji.from_str(e) for e in reactions]
+        cooldown_data = data.pop("cooldown", None)
+        cooldown = None
+        if cooldown_data:
+            style = cooldown_data.get("style", "guild")
+            time = int(cooldown_data.get("time", 0))
+            if style in ["guild", "server"]:
+                last_val = int(cooldown_data.get("last", 0))
+                cooldown = TriggerCooldown(style=style, time=time, last=last_val, entries={})
+            else:
+                old_entries_list = cooldown_data.get("last", [])
+
+                if isinstance(old_entries_list, list) and old_entries_list:
+                    entries = {}
+                    for item in old_entries_list:
+                        if "id" in item and "last" in item:
+                            entries[str(item["id"])] = int(item["last"])
+                    cooldown = TriggerCooldown(style=style, time=time, last=0, entries=entries)
+                else:
+                    entries = cooldown_data.get("entries", {})
+                    cooldown = TriggerCooldown(style=style, time=time, last=0, entries=entries)
 
         return cls(
             name,
@@ -672,6 +706,7 @@ class Trigger:
             remove_roles=remove_roles,
             reactions=reactions,
             thread=thread,
+            cooldown=cooldown,
             **data,
         )
 
@@ -686,12 +721,14 @@ class TriggerExists(Converter[Trigger]):
             raise BadArgument(_("There are no triggers setup on this server."))
         if argument in cog.triggers[guild.id]:
             ret = cog.triggers[guild.id][argument]
-            if ctx.command in [cog.disable_trigger, cog.enable_trigger]:
+            if ctx.command in [
+                cog.disable_trigger,
+                cog.enable_trigger,
+            ] and await cog.can_enable_or_disable(ctx.author, ret):
                 # This allows anyone to enable or disable triggers
                 # while allowing only the author guild owner and bot owner to
                 # edit individual parts of a trigger.
-                if await cog.can_enable_or_disable(ctx.author, ret):
-                    return ret
+                return ret
             if ctx.command in [cog.remove]:
                 return ret
             if not await cog.can_edit(ctx.author, ret):

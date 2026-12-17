@@ -19,6 +19,7 @@ from .converters import (
     MentionStyle,
     MultiFlags,
     Trigger,
+    TriggerCooldown,
     TriggerExists,
     TriggerResponse,
     TriggerStarExists,
@@ -93,7 +94,7 @@ class ReTrigger(
     """
 
     __author__ = ["TrustyJAID"]
-    __version__ = "2.29.3"
+    __version__ = "2.29.4"
 
     def __init__(self, bot):
         super().__init__()
@@ -522,12 +523,11 @@ class ReTrigger(
         msg = _("Cooldown of {time}s per {style} set for Trigger `{name}`.")
         if style in ["user", "member"]:
             style = "author"
-        if style in ["guild", "server"]:
-            cooldown = {"time": time, "style": style, "last": 0}
-        else:
-            cooldown = {"time": time, "style": style, "last": []}
+
+        cooldown = TriggerCooldown(style=style, time=time, last=0, entries={})
+
         if time <= 0:
-            cooldown = {}
+            cooldown = None
             msg = _("Cooldown for Trigger `{name}` reset.")
         # trigger.modify("cooldown", cooldown, ctx.author, ctx.message.id)
         trigger.cooldown = cooldown

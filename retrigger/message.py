@@ -66,3 +66,4 @@ class ReTriggerMessage(discord.Message):
         self.retrigger = True
         self.nonce = message.nonce
         self.poll = None
+        self.flags = message.flags
