@@ -15,10 +15,14 @@
         2
     ],
     "name": "Alignment",
+    "optional_privileged_intents": {},
     "permissions": [
         "attach_files"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "members": "Members intent is required to get user avatars and names to display the image."
+    },
     "requirements": [
         "pillow"
     ],

@@ -15,10 +15,15 @@
         2
     ],
     "name": "Starboard",
+    "optional_privileged_intents": {},
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "message_content": "Message Content intent is required to copy message data from starred messages to the starboard channel.",
+        "members": "Members intent is required to restrict what roles are allowed to star on the starboard."
+    },
     "requirements": [],
     "short": "Starboard",
     "tags": [

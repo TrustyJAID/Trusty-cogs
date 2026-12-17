@@ -16,10 +16,14 @@
         2
     ],
     "name": "NotSoBot",
+    "optional_privileged_intents": {
+        "members": "Some functionality may be limited without Members intent."
+    },
     "permissions": [
         "attach_files"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [
         "pyfiglet",
         "numpy",

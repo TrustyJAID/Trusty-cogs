@@ -17,10 +17,12 @@
         0
     ],
     "name": "CrabRave",
+    "optional_privileged_intents": {},
     "permissions": [
         "attach_files"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [
         "moviepy>=2.0.0",
         "yt-dlp"

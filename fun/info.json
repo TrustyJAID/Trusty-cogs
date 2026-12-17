@@ -16,10 +16,12 @@
         2
     ],
     "name": "Fun",
+    "optional_privileged_intents": {},
     "permissions": [
         "add_reactions"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Various fun commands like react, textflip, and regional",
     "tags": [],

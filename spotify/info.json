@@ -16,8 +16,12 @@
         0
     ],
     "name": "Spotify",
+    "optional_privileged_intents": {
+        "presences": "Presence intent is recommended to use the ability to see a person's Spotify status on discord."
+    },
     "permissions": [],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [
         "tekore",
         "tabulate",

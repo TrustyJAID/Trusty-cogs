@@ -3,11 +3,11 @@
         "Draper",
         "TrustyJAID"
     ],
-    "description": "This cog allows ping the bot to see the prefixes available.",
+    "description": "This cog allows you to ping the bot to see the prefixes available.",
     "disabled": false,
-    "end_user_data_statement": "This cog allows ping the bot to see the prefixes available.",
+    "end_user_data_statement": "This cog allows you to ping the bot to see the prefixes available.",
     "hidden": false,
-    "install_msg": "This cog allows ping the bot to see the prefixes available.",
+    "install_msg": "This cog allows you to ping the bot to see the prefixes available.",
     "max_bot_version": "0.0.0",
     "min_bot_version": "3.5.0",
     "min_python_version": [
@@ -16,8 +16,10 @@
         1
     ],
     "name": "MentionPrefix",
+    "optional_privileged_intents": {},
     "permissions": [],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "This cog allows ping the bot to see the prefixes available.",
     "tags": [

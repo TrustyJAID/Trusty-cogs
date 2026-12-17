@@ -15,10 +15,15 @@
         2
     ],
     "name": "ReTrigger",
+    "optional_privileged_intents": {},
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "members": "Members intent is required to restrict Triggers from acting on members with certain roles.",
+        "message_content": "Message Content intent is required to scan messages with regex to perform the triggers."
+    },
     "requirements": [],
     "short": "Trigger events via Regular Expressions!",
     "tags": [

@@ -17,8 +17,10 @@
         2
     ],
     "name": "Compliment",
+    "optional_privileged_intents": {},
     "permissions": [],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Compliment people in a creative way",
     "tags": [],

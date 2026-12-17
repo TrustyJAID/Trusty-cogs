@@ -15,10 +15,14 @@
         0
     ],
     "name": "RoleTools",
+    "optional_privileged_intents": {
+        "members": "Members is recommended to allow full functionality. Without Members intent roles on join and sticky roles will not work."
+    },
     "permissions": [
         "manage_roles"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Various role related tools.",
     "tags": [

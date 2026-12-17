@@ -16,8 +16,13 @@
         2
     ],
     "name": "Translate",
+    "optional_privileged_intents": {
+        "members": "Members intent is recommended to restrict automatic flag reactions to certain users or roles.",
+        "message_content": "Message content intent is recommended to enable reaction translations."
+    },
     "permissions": [],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Translate messages using google translate!",
     "tags": [

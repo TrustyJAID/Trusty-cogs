@@ -15,10 +15,15 @@
         2
     ],
     "name": "AddImage",
+    "optional_privileged_intents": {},
     "permissions": [
         "attach_files"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "members": "Members intent is required to accurately detect whether a user is allowed to run commands based on allowlist/blocklist.",
+        "message_content": "Message content intent is required for this cog to function as aliases for posting image files."
+    },
     "requirements": [],
     "short": "Add images for direct upload per guild and globally.",
     "tags": [],

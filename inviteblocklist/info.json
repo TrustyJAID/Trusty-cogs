@@ -15,10 +15,15 @@
         0
     ],
     "name": "InviteBlocklist",
+    "optional_privileged_intents": {},
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "members": "Members intent is required for this cog to recognize users and roles allowed to post certain invite links.",
+        "message_content": "Message content intent is required for this cog to scan messages for invites and determine their location and whether to delete them."
+    },
     "requirements": [],
     "short": "Block or Allow invite links based on guild ID. Accepts invite links to extract guild ID's.",
     "tags": [],

@@ -16,10 +16,15 @@
         2
     ],
     "name": "ExtendedModLog",
+    "optional_privileged_intents": {
+        "members": "Members intent is recommended to get events related to members joining/leaving the server or receiving and removing roles and other various parameters.",
+        "message_content": "Message content intent is recommended to receive message edit events."
+    },
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "ExtendedModLog, track changes made in the server.",
     "tags": [

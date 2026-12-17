@@ -16,11 +16,16 @@
         2
     ],
     "name": "ServerStats",
+    "optional_privileged_intents": {
+        "members": "Members intent is recommended to use the whois command. Without it you may only see basic information about the user and no shared guilds.",
+        "presences": "Presences intent is recommended to display information about user status and their activities within the server."
+    },
     "permissions": [
         "read_message_history",
         "embed_links"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [
         "unidecode",
         "pytz",

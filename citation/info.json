@@ -16,10 +16,12 @@
         0
     ],
     "name": "Citation",
+    "optional_privileged_intents": {},
     "permissions": [
         "attach_files"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [
         "pillow"
     ],

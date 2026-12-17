@@ -15,12 +15,16 @@
         2
     ],
     "name": "Hockey",
+    "optional_privileged_intents": {
+        "members": "Members intent is recommended to play pickems."
+    },
     "permissions": [
         "embed_links",
         "manage_messages",
         "manage_channels"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [
         "pytz",
         "tabulate",

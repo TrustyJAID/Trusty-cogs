@@ -16,8 +16,12 @@
         2
     ],
     "name": "Welcome",
+    "optional_privileged_intents": {},
     "permissions": [],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "members": "Members intent is required to see when a new member joins the server."
+    },
     "requirements": [],
     "short": "Welcome new users to the server",
     "tags": [

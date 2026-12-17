@@ -15,8 +15,10 @@
         2
     ],
     "name": "Hue",
+    "optional_privileged_intents": {},
     "permissions": [],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Control your philips hue lights with redbot!",
     "tags": [],

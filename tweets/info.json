@@ -16,10 +16,12 @@
         2
     ],
     "name": "Tweets",
+    "optional_privileged_intents": {},
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [
         "tweepy[async]>=4.10.0"
     ],

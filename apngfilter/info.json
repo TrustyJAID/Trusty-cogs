@@ -17,10 +17,14 @@
         2
     ],
     "name": "APNGFilter",
+    "optional_privileged_intents": {},
     "permissions": [
         "manage_messages"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "message_content": "Message content intent is required to scan messages for animated PNG files."
+    },
     "requirements": [],
     "short": "Automatically filter animated PNG's.",
     "tags": [

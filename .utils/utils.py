@@ -3,10 +3,11 @@ import json
 import logging
 import os
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import List, Mapping, Optional
+from typing import Dict, List, Literal, Mapping, Optional, cast
 
 import click
 import tabulate
@@ -22,6 +23,8 @@ DEFAULT_INFO = {
     "tags": [],
     "requirements": [],
     "hidden": False,
+    "required_privileged_intents": {"message_content": "", "presence": "", "members": ""},
+    "optional_privileged_intents": {"message_content": "", "presence": "", "members": ""},
 }
 
 logging.basicConfig(filename="scripts.log", level=logging.INFO)
@@ -37,7 +40,7 @@ log.addHandler(handler)
 
 ROOT = Path(__file__).parent.resolve().parents[0]
 
-VER_REG = re.compile(r"\_\_version\_\_ = \"(\d+\.\d+\.\d+)", flags=re.I)
+VER_REG = re.compile(r"\_\_version\_\_ = \"(\d+\.\d+\.\d+)", flags=re.IGNORECASE)
 
 DEFAULT_AUTHOR = ["TrustyJAID"]
 
@@ -58,6 +61,8 @@ HEADER = (
     "Thank you to everyone who has pushed me to think about new ideas and implement them. Including but not limited to:\n{credits}\n"
 )
 
+PRIVILEGED_INTENTS = Literal["message_content", "members", "presences"]
+
 
 @dataclass
 class InfoJson:
@@ -66,7 +71,7 @@ class InfoJson:
     install_msg: Optional[str] = "Thanks for installing"
     short: Optional[str] = ""
     name: Optional[str] = ""
-    min_bot_version: Optional[str] = "3.3.0"
+    min_bot_version: Optional[str] = "3.5.0"
     max_bot_version: Optional[str] = "0.0.0"
     hidden: Optional[bool] = False
     disabled: Optional[bool] = False
@@ -79,87 +84,43 @@ class InfoJson:
     end_user_data_statement: str = (
         "This cog does not persistently store data or metadata about users."
     )
+    required_privileged_intents: Dict[PRIVILEGED_INTENTS, str] = field(default_factory=dict)
+    optional_privileged_intents: Dict[PRIVILEGED_INTENTS, str] = field(default_factory=dict)
 
     @classmethod
     def from_json(cls, data: dict):
-        author = []
-        description = ""
-        install_msg = "Thanks for installing"
-        short = "Thanks for installing"
-        min_bot_version = "3.1.8"
-        max_bot_version = "0.0.0"
-        name = ""
-        required_cogs: Mapping = {}
-        requirements = []
-        tags = []
-        hidden = False
-        disabled = False
-        type = "COG"
-        permissions = []
-        min_python_version = []
-        end_user_data_statement = (
-            "This cog does not persistently store data or metadata about users."
-        )
-        if "author" in data:
-            author = data["author"]
-        if "description" in data:
-            description = data["description"]
-        if "install_msg" in data:
-            install_msg = data["install_msg"]
-        if "short" in data:
-            short = data["short"]
-        if "bot_version" in data:
-            min_bot_version = data["bot_version"]
-            if isinstance(min_bot_version, list):
-                min_bot_version = ".".join(str(i) for i in data["bot_version"])
-        if "min_bot_version" in data:
-            min_bot_version = data["min_bot_version"]
-            # min_bot_version = "3.3.0"
-        if "max_bot_version" in data:
-            max_bot_version = data["max_bot_version"]
-            # max_bot_version = "0.0.0"
-        if "name" in data:
-            name = data["name"]
-        if "required_cogs" in data:
-            if isinstance(data["required_cogs"], list):
-                required_cogs = {}
-            else:
-                required_cogs = data["required_cogs"]
-        if "requirements" in data:
-            requirements = data["requirements"]
-        if "tags" in data:
-            tags = data["tags"]
-        if "hidden" in data:
-            hidden = data["hidden"]
-        if "disabled" in data:
-            disabled = data["disabled"]
-        if "type" in data:
-            type = data["type"]
-        if "permissions" in data:
-            permissions = data["permissions"]
-        if "min_python_version" in data:
-            min_python_version = data["min_python_version"]
-            # min_python_version = [3, 8, 0]
-        if "end_user_data_statement" in data:
-            end_user_data_statement = data["end_user_data_statement"]
+
+        min_bot_version = data.get("min_bot_version")
+        if min_bot_version is None and "min_bot_version" not in data:
+            bv = data.get("bot_version", "3.1.8")
+            min_bot_version = ".".join(str(i) for i in bv) if isinstance(bv, list) else bv
+
+        required_cogs = data.get("required_cogs", {})
+        if isinstance(required_cogs, list):
+            required_cogs = {}
 
         return cls(
-            author,
-            description,
-            install_msg,
-            short,
-            name,
-            min_bot_version,
-            max_bot_version,
-            hidden,
-            disabled,
-            required_cogs,
-            requirements,
-            tags,
-            type,
-            permissions,
-            min_python_version,
-            end_user_data_statement,
+            author=data.get("author", []),
+            description=data.get("description", ""),
+            install_msg=data.get("install_msg", "Thanks for installing"),
+            short=data.get("short", "Thanks for installing"),
+            name=data.get("name", ""),
+            min_bot_version=min_bot_version,
+            max_bot_version=data.get("max_bot_version", "0.0.0"),
+            hidden=data.get("hidden", False),
+            disabled=data.get("disabled", False),
+            required_cogs=required_cogs,
+            requirements=data.get("requirements", []),
+            tags=data.get("tags", []),
+            type=data.get("type", "COG"),
+            permissions=data.get("permissions", []),
+            min_python_version=data.get("min_python_version", []),
+            end_user_data_statement=data.get(
+                "end_user_data_statement",
+                "This cog does not persistently store data or metadata about users.",
+            ),
+            required_privileged_intents=data.get("required_privileged_intents", {}),
+            optional_privileged_intents=data.get("optional_privileged_intents", {}),
         )
 
 
@@ -171,7 +132,6 @@ def save_json(folder, data):
 @click.group()
 def cli():
     """Utilities for Cog creation!"""
-    pass
 
 
 @cli.command()
@@ -496,6 +456,11 @@ def makereadme():
     credits = "\n".join(f"- {i}" for i in sorted(authors))
     with open(f"{ROOT}/README.md", "w") as outfile:
         outfile.write(HEADER.format(body=body, credits=credits))
+    try:
+        subprocess.run(["git", "add", "readme.md"], check=True)
+        print("Successfully staged readme.md")
+    except Exception as e:
+        print(f"Warning: Could not stage readme.md: {e}")
 
 
 @cli.command()
@@ -506,7 +471,7 @@ def makerequirements():
     requirements = set()
     with open(ROOT / "requirements.txt", "r") as infile:
         current_reqs = set()
-        for _req in infile.readlines():
+        for _req in infile:
             current_reqs.add(_req.strip())
     for folder in os.listdir(ROOT):
         if folder.startswith(".") or folder.startswith("_"):
@@ -533,6 +498,92 @@ def makerequirements():
     requirements_txt = "{reqs}\n".format(reqs="\n".join(r for r in reqs))
     with open(ROOT / "requirements.txt", "w") as outfile:
         outfile.write(requirements_txt)
+
+
+@cli.command()
+def check_intents():
+    """Scan cogs for privileged intents (e.g., get_member, get_user)"""
+    used_intents = {
+        "message_content": [
+            "on_message",
+            "on_raw_message",
+            "on_message_edit",
+            "on_raw_message_edit",
+        ],
+        "members": [
+            "on_member_join",
+            "on_member_remove",
+            "on_member_update",
+            "on_user_update",
+            "on_thread_member_join",
+            "on_thread_member_remove",
+            # Cached checks
+            "get_all_members",
+            "get_user",
+            "chunk",
+            "fetch_members",
+            "get_member",
+            "roles",
+            "nick",
+            "premium_since",
+            # "name" # skip because too generic
+            "avatar",
+            "discriminator",
+            "global_name",
+        ],
+        "presences": ["on_presence_update", "activities", "status", "raw_status"],
+    }
+
+    results = []
+    for folder in os.listdir(ROOT):
+        if folder.startswith(".") or folder.startswith("_"):
+            continue
+
+        cog_path = ROOT / folder
+        if not cog_path.is_dir():
+            continue
+
+        detected_in_cog = set()
+
+        try:
+            with open(cog_path / "info.json", "r") as infile:
+                info = InfoJson.from_json(json.load(infile))
+        except Exception:
+            info = InfoJson(DEFAULT_AUTHOR, hidden=True, disabled=True)
+            log.debug("Error opening %s info.json", cog_path)
+
+        def scan_files(path: Path):
+            for file in os.listdir(path):
+                file_path = path / file
+                if file_path.is_dir():
+                    scan_files(file_path)
+                elif file.endswith(".py"):
+                    try:
+                        # Using utf-8 to ensure it handles most source files correctly
+                        with open(file_path, "r", encoding="utf-8") as f:
+                            content = f.read()
+                            for intent, searches in used_intents.items():
+                                intent = cast(PRIVILEGED_INTENTS, intent)
+                                for search in searches:
+                                    if search in content:
+                                        if intent not in info.required_privileged_intents:
+                                            info.required_privileged_intents[intent] = ""
+                                        if intent not in info.optional_privileged_intents:
+                                            info.optional_privileged_intents[intent] = ""
+                                        detected_in_cog.add(search)
+                    except Exception:
+                        log.debug(f"Could not read {file_path}")
+
+        scan_files(cog_path)
+        save_json(cog_path / "info.json", info.__dict__)
+
+        if detected_in_cog:
+            results.append((folder, ", ".join(sorted(list(detected_in_cog)))))
+
+    if not results:
+        print("No privileged intents detected in any cogs.")
+    else:
+        print(tabulate.tabulate(results, headers=["Cog", "Privileged Intents"], tablefmt="pretty"))
 
 
 def run_cli():

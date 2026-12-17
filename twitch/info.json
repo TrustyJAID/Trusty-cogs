@@ -15,10 +15,12 @@
         2
     ],
     "name": "Twitch",
+    "optional_privileged_intents": {},
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Get basic twitch account information.",
     "tags": [

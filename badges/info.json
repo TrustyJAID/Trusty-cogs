@@ -15,10 +15,16 @@
         2
     ],
     "name": "Badges",
+    "optional_privileged_intents": {
+        "presences": "Presences is used to display a users status on the badge. Without the intent users will always display Inactive."
+    },
     "permissions": [
         "attach_files"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "members": "Members intent is required to get member info to fill out the badge including their name and avatar."
+    },
     "requirements": [
         "pillow"
     ],

@@ -15,11 +15,15 @@
         0
     ],
     "name": "EventPoster",
+    "optional_privileged_intents": {},
     "permissions": [
         "embed_links",
         "add_reactions"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "members": "Members intent is required for this cog to function fully."
+    },
     "requirements": [
         "python-dateutil",
         "pytz"

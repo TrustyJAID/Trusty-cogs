@@ -15,10 +15,14 @@
         2
     ],
     "name": "AdventureAlert",
+    "optional_privileged_intents": {
+        "members": "This cog works better with the members intent allowing users to individually sign up for alerts without relying on roles. Without the intent they won't be pinged except via roles."
+    },
     "permissions": [],
     "required_cogs": {
         "adventure": "https://github.com/aikaterna/gobcog/"
     },
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Receive notifications from adventure activities!",
     "tags": [

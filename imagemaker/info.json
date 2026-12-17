@@ -18,10 +18,14 @@
         0
     ],
     "name": "Imagemaker",
+    "optional_privileged_intents": {
+        "members": "Some functionality may not work without members intent."
+    },
     "permissions": [
         "attach_files"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [
         "pillow",
         "opencv-python",

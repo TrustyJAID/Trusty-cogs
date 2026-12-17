@@ -16,8 +16,14 @@
         2
     ],
     "name": "Cleverbot",
+    "optional_privileged_intents": {
+        "message_content": "Message content intent is recommended since it can cause confusion using the bot's mention as a prefix as well as enabling cleverbot to respond to mentions. However, it should only respond if a command is not valid on mention."
+    },
     "permissions": [],
     "required_cogs": {},
+    "required_privileged_intents": {
+        "members": "Members intent is required to restrict who and where a user is allowed to interact with cleverbot."
+    },
     "requirements": [
         "charset-normalizer"
     ],

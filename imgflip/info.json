@@ -16,8 +16,10 @@
         2
     ],
     "name": "Imgflip",
+    "optional_privileged_intents": {},
     "permissions": [],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Recreation of Red v1 meme generator",
     "tags": [

@@ -15,10 +15,12 @@
         2
     ],
     "name": "Mock",
+    "optional_privileged_intents": {},
     "permissions": [
         "embed_links"
     ],
     "required_cogs": {},
+    "required_privileged_intents": {},
     "requirements": [],
     "short": "Mock another user!",
     "tags": [
