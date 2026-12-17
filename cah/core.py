@@ -56,9 +56,7 @@ class CardSetTransformer(discord.app_commands.Transformer):
             return CardSet(name=argument, white=white_cards, black=black_cards, official=official)
         if not white_cards and not black_cards:
             log.info("No car set match found")
-            raise commands.BadArgument(
-                "No card set matching `{argument}` was found.".format(argument=argument)
-            )
+            raise commands.BadArgument(f"No card set matching `{argument}` was found.")
         return CardSet(name=argument, white=white_cards, black=black_cards, official=official)
 
     @classmethod
@@ -119,7 +117,7 @@ class CardsAgainstHumanity(commands.Cog):
 
     async def get_font_file(self):
         path = cog_data_path(self) / "HelveticaNeue-Bold.ttf"
-        log.info("Downloading Font file")
+        log.info("Downloading Font file to %s", path)
         with path.open("wb") as outfile:
             outfile.write(await self.download_data(FONT_URL))
 
@@ -131,14 +129,14 @@ class CardsAgainstHumanity(commands.Cog):
 
     async def get_black_card(self):
         path = cog_data_path(self) / "black.png"
-        log.info("Downloading Black Card Image")
+        log.info("Downloading Black Card Image to %s", path)
         with path.open("wb") as outfile:
             data = await self.download_data(BLACK_CARD_URL)
             outfile.write(data)
 
     async def get_white_card(self):
         path = cog_data_path(self) / "white.png"
-        log.info("Downloading White Card Image")
+        log.info("Downloading White Card Image to %s", path)
         with path.open("wb") as outfile:
             data = await self.download_data(WHITE_CARD_URL)
             outfile.write(data)
@@ -151,17 +149,25 @@ class CardsAgainstHumanity(commands.Cog):
             try:
                 await self.get_font_file()
             except Exception:
-                pass
+                log.exception(
+                    "Error getting CAH font file. You can download it manually at %s", FONT_URL
+                )
         if not os.path.isfile(white_path) or os.path.getsize(white_path) == 0:
             try:
                 await self.get_white_card()
             except Exception:
-                pass
+                log.exception(
+                    "Error getting CAH white card. You can download it manually at %s",
+                    WHITE_CARD_URL,
+                )
         if not os.path.isfile(black_path) or os.path.getsize(black_path) == 0:
             try:
                 await self.get_black_card()
             except Exception:
-                pass
+                log.exception(
+                    "Error getting CAH black card. You can download it manually at %s",
+                    BLACK_CARD_URL,
+                )
 
     async def load_card_sets(self):
         for cardset in await self.config.card_sets():
@@ -185,10 +191,9 @@ class CardsAgainstHumanity(commands.Cog):
     async def cah(self, ctx: commands.Context):
         """Cards Against Humanity®️ commands
 
-        Cards Against Humanity®️ is licened under Creative Commons BY-NC-SA 4.0
-        https://creativecommons.org/licenses/by-nc-sa/4.0/
+        Cards Against Humanity®️ is licensed under [Creative Commons BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
+
         """
-        pass
 
     @cah.group(name="set", with_app_command=False)
     @commands.mod_or_permissions(manage_messages=True)

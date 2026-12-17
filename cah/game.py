@@ -852,9 +852,7 @@ class CAHGame:
         winning_players = []
         points = 0
         if self.players:
-            for player in sorted(
-                list(self.players.values()), key=lambda x: x.points, reverse=True
-            ):
+            for player in sorted(self.players.values(), key=lambda x: x.points, reverse=True):
                 if player.points >= points:
                     winning_players.append(player)
                     points = player.points
